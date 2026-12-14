@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#174b83">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Wangchang">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Wangchang School App</title>
+<style>
+*{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#e7ddff,#f5f9ff);color:#18324b}
+main{width:min(100%,430px);background:white;border-radius:26px;padding:28px 24px;box-shadow:0 16px 48px #203c5b20;text-align:center}
+img{width:132px;height:132px;object-fit:cover;border-radius:26px}
+h1{font-size:22px;margin:15px 0 6px} p{line-height:1.7;color:#526579;font-size:14px}
+button,a.action{display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;background:#174b83;color:white;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;margin-top:12px}
+.secondary{background:#edf3fa!important;color:#174b83!important}
+.note{font-size:12px;color:#69798a;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<img src="./icons/icon-512.png" alt="ตราโรงเรียนบ้านวังช้าง">
+<h1>Wangchang School App</h1>
+<p>ทางลัดเข้าสู่เว็บแอปโรงเรียนบ้านวังช้าง (ธีรราษฎร์รังสฤษฎ์)</p>
+<a class="action" href="https://script.google.com/macros/s/AKfycbzvmACVkvIxghk42IUoG84BXqDu32kVHlvy-Z6DtESn1wuLNk9hiGca2SrO3XVJiQq70g/exec" target="_top" rel="noopener">เปิดเว็บแอปโรงเรียน</a>
+<button id="install" class="secondary" hidden>ติดตั้งไอคอนบนหน้าจอ</button>
+<p id="help" class="note">Android: เปิดเมนู Chrome แล้วเลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”<br>iPhone: เปิดด้วย Safari → แชร์ → “เพิ่มไปยังหน้าจอโฮม”</p>
+</main>
+<script>
+const GAS_APP_URL = "https://script.google.com/macros/s/AKfycbzvmACVkvIxghk42IUoG84BXqDu32kVHlvy-Z6DtESn1wuLNk9hiGca2SrO3XVJiQq70g/exec";
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+// เมื่อเปิดจากไอคอนที่ติดตั้งบนหน้าจอ ให้ไปยังเว็บแอป GAS โดยตรง
+if (isStandalone && new URLSearchParams(location.search).get('from') === 'homescreen') {
+  window.location.replace(GAS_APP_URL);
+}
+let deferredPrompt;
+const installButton = document.getElementById('install');
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredPrompt = event;
+  installButton.hidden = false;
+});
+installButton.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installButton.hidden = true;
+});
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(console.error));
+}
+</script>
+</body>
+</html>
